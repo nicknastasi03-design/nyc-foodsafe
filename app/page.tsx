@@ -4,13 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
-  Bath,
   Bug,
   Loader2,
   MapPin,
   Search,
   TrainFront,
-  Utensils,
 } from "lucide-react";
 
 interface Restaurant {
@@ -35,7 +33,7 @@ interface Restaurant {
 
 const ZIP_PRESETS = [
   { label: "Prospect Heights (11238)", zip: "11238" },
-  { label: "Park Slope / Boerum (11217)", zip: "11217" },
+  { label: "Boerum / Park Slope (11217)", zip: "11217" },
   { label: "Downtown BK (11201)", zip: "11201" },
   { label: "East Village (10003)", zip: "10003" },
 ];
@@ -78,126 +76,118 @@ export default function Home() {
   });
 
   function gradeColor(grade: string) {
-    if (grade === "A") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
-    if (grade === "B") return "bg-amber-500/15 text-amber-300 border-amber-500/40";
-    if (grade === "C") return "bg-rose-500/15 text-rose-300 border-rose-500/40";
-    return "bg-slate-800 text-slate-300 border-slate-700";
+    if (grade === "A") return "bg-emerald-50 text-[#15803d] border-emerald-300";
+    if (grade === "B") return "bg-amber-50 text-amber-800 border-amber-300";
+    if (grade === "C") return "bg-rose-50 text-rose-800 border-rose-300";
+    return "bg-[#ede9e0] text-[#58635f] border-[#d4d8d3]";
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* NYC Toolkit Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-400 text-slate-950">
-              <Utensils className="h-4 w-4" />
-            </div>
-            <div>
-              <span className="font-semibold tracking-tight text-white">NYC FoodSafe</span>
-              <span className="ml-1.5 rounded bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
-                food.nycsubway.app
-              </span>
-            </div>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-[#d4d8d3] bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-baseline gap-2">
+            <span className="dk-display text-xl font-bold text-[#17201d]">NYC FoodSafe</span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-[#15803d]">
+              food.nycsubway.app
+            </span>
           </div>
 
-          <nav className="flex items-center gap-1.5 text-xs">
-            <a
-              href="https://nycsubway.app"
-              className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
-            >
-              <TrainFront className="h-3.5 w-3.5 text-amber-400" />
-              <span className="hidden sm:inline">Subway</span>
+          <nav className="flex items-center gap-3 text-xs font-medium text-[#58635f]">
+            <a href="https://nycsubway.app" className="inline-flex items-center gap-1 hover:underline">
+              <TrainFront className="h-3.5 w-3.5 text-[#15803d]" />
+              Subway
             </a>
-            <a
-              href="https://pitstop.nycsubway.app"
-              className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
-            >
-              <Bath className="h-3.5 w-3.5 text-sky-400" />
-              <span className="hidden sm:inline">Pitstop</span>
+            <a href="https://pitstop.nycsubway.app" className="hidden sm:inline hover:underline">
+              Pitstop
             </a>
             <a
               href="https://www.checkmyblock.me"
-              className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
+              className="inline-flex items-center gap-1 font-semibold text-[#17201d] hover:underline"
             >
-              <MapPin className="h-3.5 w-3.5 text-rose-400" />
-              <span className="hidden sm:inline">CheckMyBlock</span>
+              <MapPin className="h-3.5 w-3.5 text-[#15803d]" />
+              CheckMyBlock
               <ArrowUpRight className="h-3 w-3 opacity-60" />
             </a>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 pb-20 pt-8 space-y-6">
-        <section className="space-y-3">
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
-            Look behind the <span className="text-emerald-400">&ldquo;A&rdquo; grade</span> before you order.
-          </h1>
-          <p className="text-sm text-slate-400">
-            Search any NYC restaurant, café, or bodega to see real DOHMH inspection scores, critical
-            violations, and pest/rodent citations.
-          </p>
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
+        <section className="grid gap-8 border-b border-[#d4d8d3] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <div className="space-y-3">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#15803d]">
+              NYC DOHMH Inspection Ledger
+            </div>
+            <h1 className="dk-display text-4xl font-semibold text-[#17201d] sm:text-5xl">
+              Look behind the &ldquo;A&rdquo; grade before you order.
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-[#58635f]">
+              Search any NYC restaurant, café, or bodega to see real DOHMH inspection scores,
+              critical citations, and pest flags.
+            </p>
+          </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (query.trim()) {
-                setActiveZip("");
-                loadRestaurants({ q: query.trim() });
-              }
-            }}
-            className="flex flex-col gap-2 sm:flex-row"
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+          <div className="space-y-3">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (query.trim()) {
+                  setActiveZip("");
+                  loadRestaurants({ q: query.trim() });
+                }
+              }}
+              className="flex items-center gap-2 rounded-xl border border-[#d4d8d3] bg-white p-1.5 shadow-sm"
+            >
+              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#58635f]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search restaurant name (e.g. Chavela, Olmsted, Joe's Pizza)..."
-                className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                placeholder="Search restaurant name (e.g. Chavela, Olmsted)..."
+                className="w-full bg-transparent py-2 text-sm text-[#17201d] placeholder-[#78827e] outline-none"
               />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-60"
-            >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : "Check Place"}
-            </button>
-          </form>
-
-          <div className="flex flex-wrap gap-1.5">
-            {ZIP_PRESETS.map((z) => (
               <button
-                key={z.zip}
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  setActiveZip(z.zip);
-                  loadRestaurants({ zip: z.zip });
-                }}
-                className={`rounded-full border px-3 py-1 text-xs transition ${
-                  activeZip === z.zip
-                    ? "border-emerald-400 bg-emerald-400/15 text-emerald-300"
-                    : "border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600"
-                }`}
+                type="submit"
+                disabled={loading}
+                className="shrink-0 rounded-lg bg-[#15803d] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
               >
-                {z.label}
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Check"}
               </button>
-            ))}
+            </form>
+
+            <div className="flex flex-wrap gap-1.5">
+              {ZIP_PRESETS.map((z) => (
+                <button
+                  key={z.zip}
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveZip(z.zip);
+                    loadRestaurants({ zip: z.zip });
+                  }}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    activeZip === z.zip
+                      ? "border-[#15803d] bg-[#ede9e0] text-[#17201d]"
+                      : "border-[#d4d8d3] bg-white text-[#58635f] hover:bg-[#ede9e0]"
+                  }`}
+                >
+                  {z.label}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+          <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
 
         <section className="space-y-4">
-          <div className="inline-flex flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
+          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#d4d8d3] bg-white p-1 text-xs">
             {[
               { id: "all" as const, label: `All (${restaurants.length})` },
               {
@@ -217,8 +207,8 @@ export default function Home() {
                 key={t.id}
                 type="button"
                 onClick={() => setFilter(t.id)}
-                className={`rounded-lg px-3 py-1 font-medium transition ${
-                  filter === t.id ? "bg-slate-800 text-white" : "text-slate-400"
+                className={`rounded-md px-3 py-1 font-semibold ${
+                  filter === t.id ? "bg-[#17201d] text-white" : "text-[#58635f]"
                 }`}
               >
                 {t.label}
@@ -227,63 +217,49 @@ export default function Home() {
           </div>
 
           {loading ? (
-            <div className="py-10 text-center text-sm text-slate-400">
+            <div className="py-10 text-center text-sm text-[#58635f]">
               Querying NYC DOHMH Health Inspections...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center text-sm text-slate-400">
-              No matching inspection records found. Try another restaurant name or zip code.
+            <div className="rounded-xl border border-[#d4d8d3] bg-white p-6 text-center text-sm text-[#58635f]">
+              No matching inspection records found.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="rounded-xl border border-[#d4d8d3] bg-white divide-y divide-[#d4d8d3] overflow-hidden">
               {filtered.map((r) => (
-                <div
-                  key={r.camis}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3"
-                >
+                <div key={r.camis} className="p-5 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-base font-semibold text-white">{r.name}</h2>
+                        <h2 className="dk-display text-xl font-semibold text-[#17201d]">{r.name}</h2>
                         {r.pestCount > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-300 border border-rose-500/40">
+                          <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-700 border border-rose-200">
                             <Bug className="h-3 w-3" /> Pest Flag ({r.pestCount})
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        {r.address}, {r.borough} {r.zipcode} • {r.cuisine}
+                      <p className="text-xs text-[#58635f] mt-0.5">
+                        {r.address}, {r.borough} {r.zipcode} · {r.cuisine}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       {r.score !== null && (
-                        <span className="text-xs text-slate-400">Score: {r.score}</span>
+                        <span className="font-mono text-xs text-[#58635f]">Score: {r.score}</span>
                       )}
-                      <span
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${gradeColor(
-                          r.grade
-                        )}`}
-                      >
+                      <span className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${gradeColor(r.grade)}`}>
                         Grade {r.grade}
                       </span>
                     </div>
                   </div>
 
-                  <div className="space-y-1.5 border-t border-slate-800 pt-2.5">
+                  <div className="space-y-1.5 border-t border-[#ede9e0] pt-2.5">
                     {r.violations.map((v, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-lg bg-slate-950/70 px-3 py-2 text-xs text-slate-300"
-                      >
-                        <div className="mb-0.5 flex items-center gap-2 text-[10px]">
-                          <span className="text-slate-500">{v.date}</span>
-                          {v.critical && (
-                            <span className="font-semibold text-amber-300">CRITICAL</span>
-                          )}
-                          {v.isPest && (
-                            <span className="font-semibold text-rose-400">PEST / RODENT</span>
-                          )}
+                      <div key={idx} className="rounded-lg bg-[#f7f5f0] px-3 py-2 text-xs text-[#17201d]">
+                        <div className="mb-0.5 flex items-center gap-2 font-mono text-[10px]">
+                          <span className="text-[#58635f]">{v.date}</span>
+                          {v.critical && <span className="font-bold text-amber-700">CRITICAL</span>}
+                          {v.isPest && <span className="font-bold text-rose-700">PEST / RODENT</span>}
                         </div>
                         {v.description}
                       </div>
