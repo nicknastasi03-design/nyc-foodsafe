@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import MotionShell from "@/components/MotionShell";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -104,7 +105,8 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
+      <MotionShell />
       <header className="sticky top-0 z-30 border-b border-[#d4d8d3] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div className="flex items-baseline gap-2 min-w-0">
@@ -140,8 +142,13 @@ export default function Home() {
             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#15803d]">
               NYC DOHMH Inspection Ledger
             </div>
-            <h1 className="dk-display text-4xl font-semibold text-[#17201d] sm:text-5xl">
-              Look behind the &ldquo;A&rdquo; grade before you order.
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#17201d] sm:text-5xl">
+              <span className="line-mask">
+                <span className="reveal-item">Look behind the &ldquo;A&rdquo;</span>
+              </span>
+              <span className="line-mask">
+                <span className="reveal-item">grade before you order.</span>
+              </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[#58635f]">
               Search any NYC restaurant, café, or bodega to see real DOHMH inspection scores,
@@ -171,6 +178,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
+                data-magnetic="0.28"
                 className="shrink-0 rounded-lg bg-[#15803d] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Check"}
