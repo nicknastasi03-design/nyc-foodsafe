@@ -303,19 +303,31 @@ export default function Home() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpanded((prev) => ({ ...prev, [r.camis]: !prev[r.camis] }))
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4d8d3] bg-white px-3 py-1.5 text-xs font-semibold text-[#17201d] hover:bg-[#ede9e0]"
-                      >
-                        {r.score !== null && <span className="font-mono text-[#58635f]">Score {r.score} ·</span>}
-                        {r.violations.length} citation{r.violations.length === 1 ? "" : "s"}
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                        />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            `${r.name} ${r.address} ${r.borough} NY`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg border border-[#d4d8d3] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#15803d] hover:bg-emerald-50"
+                        >
+                          Maps ↗
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpanded((prev) => ({ ...prev, [r.camis]: !prev[r.camis] }))
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4d8d3] bg-white px-3 py-1.5 text-xs font-semibold text-[#17201d] hover:bg-[#ede9e0]"
+                        >
+                          {r.score !== null && <span className="font-mono text-[#58635f]">Score {r.score} ·</span>}
+                          {r.violations.length} citation{r.violations.length === 1 ? "" : "s"}
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                      </div>
                     </div>
 
                     {isOpen && (
