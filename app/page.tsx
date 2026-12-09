@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Bug,
+  ChevronDown,
+  Dices,
   Loader2,
   MapPin,
   Search,
@@ -45,6 +47,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [pickedCamis, setPickedCamis] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const abortRef = useRef<AbortController | null>(null);
 
   const loadRestaurants = useCallback(async (opts: { q?: string; zip?: string }) => {
@@ -83,11 +87,20 @@ export default function Home() {
     return true;
   });
 
-  function gradeColor(grade: string) {
-    if (grade === "A") return "bg-emerald-50 text-[#15803d] border-emerald-300";
-    if (grade === "B") return "bg-amber-50 text-amber-800 border-amber-300";
-    if (grade === "C") return "bg-rose-50 text-rose-800 border-rose-300";
-    return "bg-[#ede9e0] text-[#58635f] border-[#d4d8d3]";
+  function placardStyle(grade: string) {
+    if (grade === "A") return { bg: "#0284c7", text: "#ffffff", sub: "GRADE" };
+    if (grade === "B") return { bg: "#15803d", text: "#ffffff", sub: "GRADE" };
+    if (grade === "C") return { bg: "#ea580c", text: "#ffffff", sub: "GRADE" };
+    return { bg: "#ede9e0", text: "#58635f", sub: "PENDING" };
+  }
+
+  function spinRoulette() {
+    const clean = restaurants.filter((r) => r.grade === "A" && r.pestCount === 0);
+    if (!clean.length) return;
+    const pick = clean[Math.floor(Math.random() * clean.length)];
+    setFilter("all");
+    setPickedCamis(pick.camis);
+    setExpanded((prev) => ({ ...prev, [pick.camis]: true }));
   }
 
   return (
@@ -195,33 +208,45 @@ export default function Home() {
         )}
 
         <section aria-live="polite" aria-busy={loading} className="space-y-4">
-          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#d4d8d3] bg-white p-1 text-xs">
-            {[
-              { id: "all" as const, label: `All (${restaurants.length})` },
-              {
-                id: "pest" as const,
-                label: `Pest Flags (${restaurants.filter((r) => r.pestCount > 0).length})`,
-              },
-              {
-                id: "critical" as const,
-                label: `Critical (${restaurants.filter((r) => r.criticalCount > 0).length})`,
-              },
-              {
-                id: "nonA" as const,
-                label: `Not Grade A (${restaurants.filter((r) => r.grade !== "A").length})`,
-              },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setFilter(t.id)}
-                className={`rounded-md px-3 py-1 font-semibold ${
-                  filter === t.id ? "bg-[#17201d] text-white" : "text-[#58635f]"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#d4d8d3] bg-white p-1 text-xs">
+              {[
+                { id: "all" as const, label: `All (${restaurants.length})` },
+                {
+                  id: "pest" as const,
+                  label: `Pest Flags (${restaurants.filter((r) => r.pestCount > 0).length})`,
+                },
+                {
+                  id: "critical" as const,
+                  label: `Critical (${restaurants.filter((r) => r.criticalCount > 0).length})`,
+                },
+                {
+                  id: "nonA" as const,
+                  label: `Not Grade A (${restaurants.filter((r) => r.grade !== "A").length})`,
+                },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setFilter(t.id)}
+                  className={`rounded-md px-3 py-1 font-semibold ${
+                    filter === t.id ? "bg-[#17201d] text-white" : "text-[#58635f]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={spinRoulette}
+              disabled={!restaurants.some((r) => r.grade === "A" && r.pestCount === 0)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#15803d] bg-white px-3 py-1.5 text-xs font-bold text-[#15803d] transition hover:bg-emerald-50 disabled:opacity-40"
+            >
+              <Dices className="h-3.5 w-3.5" />
+              Pick a Clean Spot
+            </button>
           </div>
 
           {loading ? (
@@ -234,47 +259,82 @@ export default function Home() {
             </div>
           ) : (
             <div className="rounded-xl border border-[#d4d8d3] bg-white divide-y divide-[#d4d8d3] overflow-hidden">
-              {filtered.map((r) => (
-                <div key={r.camis} className="p-5 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="dk-display text-xl font-semibold text-[#17201d]">{r.name}</h2>
-                        {r.pestCount > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-700 border border-rose-200">
-                            <Bug className="h-3 w-3" /> Pest Flag ({r.pestCount})
+              {filtered.map((r) => {
+                const placard = placardStyle(r.grade);
+                const isOpen = !!expanded[r.camis];
+                const isPicked = pickedCamis === r.camis;
+                return (
+                  <div
+                    key={r.camis}
+                    className={`p-5 space-y-3 transition ${isPicked ? "bg-emerald-50/70" : ""}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        {/* NYC Window Grade Placard */}
+                        <div
+                          className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-md border border-black/15 shadow-sm"
+                          style={{ background: placard.bg, color: placard.text }}
+                        >
+                          <span className="text-[7px] font-bold tracking-widest opacity-85">
+                            {placard.sub}
                           </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-[#58635f] mt-0.5">
-                        {r.address}, {r.borough} {r.zipcode} · {r.cuisine}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2.5">
-                      {r.score !== null && (
-                        <span className="font-mono text-xs text-[#58635f]">Score: {r.score}</span>
-                      )}
-                      <span className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${gradeColor(r.grade)}`}>
-                        Grade {r.grade}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 border-t border-[#ede9e0] pt-2.5">
-                    {r.violations.map((v, idx) => (
-                      <div key={idx} className="rounded-lg bg-[#f7f5f0] px-3 py-2 text-xs text-[#17201d]">
-                        <div className="mb-0.5 flex items-center gap-2 font-mono text-[10px]">
-                          <span className="text-[#58635f]">{v.date}</span>
-                          {v.critical && <span className="font-bold text-amber-700">CRITICAL</span>}
-                          {v.isPest && <span className="font-bold text-rose-700">PEST / RODENT</span>}
+                          <span className="text-xl font-black leading-none">
+                            {r.grade.length <= 2 ? r.grade : "?"}
+                          </span>
                         </div>
-                        {v.description}
+
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="dk-display text-xl font-semibold text-[#17201d]">{r.name}</h2>
+                            {isPicked && (
+                              <span className="rounded bg-[#15803d] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+                                Clean Pick
+                              </span>
+                            )}
+                            {r.pestCount > 0 && (
+                              <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-700 border border-rose-200">
+                                <Bug className="h-3 w-3" /> Pest Flag ({r.pestCount})
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-[#58635f] mt-0.5">
+                            {r.address}, {r.borough} {r.zipcode} · {r.cuisine}
+                          </p>
+                        </div>
                       </div>
-                    ))}
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpanded((prev) => ({ ...prev, [r.camis]: !prev[r.camis] }))
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4d8d3] bg-white px-3 py-1.5 text-xs font-semibold text-[#17201d] hover:bg-[#ede9e0]"
+                      >
+                        {r.score !== null && <span className="font-mono text-[#58635f]">Score {r.score} ·</span>}
+                        {r.violations.length} citation{r.violations.length === 1 ? "" : "s"}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                    </div>
+
+                    {isOpen && (
+                      <div className="space-y-1.5 border-t border-[#ede9e0] pt-2.5">
+                        {r.violations.map((v, idx) => (
+                          <div key={idx} className="rounded-lg bg-[#f7f5f0] px-3 py-2 text-xs text-[#17201d]">
+                            <div className="mb-0.5 flex items-center gap-2 font-mono text-[10px]">
+                              <span className="text-[#58635f]">{v.date}</span>
+                              {v.critical && <span className="font-bold text-amber-700">CRITICAL</span>}
+                              {v.isPest && <span className="font-bold text-rose-700">PEST / RODENT</span>}
+                            </div>
+                            {v.description}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
