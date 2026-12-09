@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 30;
+
 const DOHMH_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json";
 
 export async function GET(request: NextRequest) {
@@ -104,9 +106,12 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
-      restaurants: Array.from(byCamis.values()).slice(0, 40),
-    });
+    return NextResponse.json(
+      {
+        restaurants: Array.from(byCamis.values()).slice(0, 40),
+      },
+      { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" } }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load inspections" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -45,22 +45,30 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
 
   const loadRestaurants = useCallback(async (opts: { q?: string; zip?: string }) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams();
       if (opts.q) params.set("q", opts.q);
       else if (opts.zip) params.set("zip", opts.zip);
-      const res = await fetch(`/api/restaurants?${params.toString()}`);
+      const res = await fetch(`/api/restaurants?${params.toString()}`, {
+        signal: controller.signal,
+      });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load inspections");
       setRestaurants(json.restaurants || []);
     } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "Failed to load");
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) setLoading(false);
     }
   }, []);
 
@@ -186,7 +194,7 @@ export default function Home() {
           </div>
         )}
 
-        <section className="space-y-4">
+        <section aria-live="polite" aria-busy={loading} className="space-y-4">
           <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#d4d8d3] bg-white p-1 text-xs">
             {[
               { id: "all" as const, label: `All (${restaurants.length})` },
