@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MotionShell from "@/components/MotionShell";
 import {
@@ -63,7 +64,7 @@ export default function Home() {
       const params = new URLSearchParams();
       if (opts.q) params.set("q", opts.q);
       else if (opts.zip) params.set("zip", opts.zip);
-      const res = await fetch(`/api/restaurants?${params.toString()}`, {
+      const res = await fetch(`${BASE}/api/restaurants?${params.toString()}`, {
         signal: controller.signal,
       });
       const json = await res.json();
