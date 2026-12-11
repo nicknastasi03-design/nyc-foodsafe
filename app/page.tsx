@@ -78,7 +78,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    loadRestaurants({ zip: "11238" });
+    const t = setTimeout(() => loadRestaurants({ zip: "11238" }), 0);
+    return () => clearTimeout(t);
   }, [loadRestaurants]);
 
   const filtered = restaurants.filter((r) => {
