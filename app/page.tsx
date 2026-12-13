@@ -90,7 +90,7 @@ export default function Home() {
   });
 
   function placardStyle(grade: string) {
-    if (grade === "A") return { bg: "var(--c-graphite)", text: "#f7f7f5", sub: "Grade" };
+    if (grade === "A") return { bg: "var(--c-graphite)", text: "var(--c-surface)", sub: "Grade" };
     if (grade === "B") return { bg: "#8a5a00", text: "#f7f7f5", sub: "Grade" };
     if (grade === "C") return { bg: "var(--c-bad)", text: "#f7f7f5", sub: "Grade" };
     return { bg: "var(--c-surface-2)", text: "var(--c-muted)", sub: "PENDING" };
@@ -111,7 +111,7 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
         <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC DOHMH Inspection Ledger
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
@@ -152,7 +152,7 @@ export default function Home() {
                 type="submit"
                 disabled={loading}
                 data-magnetic="0.28"
-                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Check"}
               </button>
@@ -211,7 +211,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setFilter(t.id)}
                   className={`rounded-md px-3 py-1 font-semibold ${
-                    filter === t.id ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
+                    filter === t.id ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                   }`}
                 >
                   {t.label}
@@ -256,7 +256,7 @@ export default function Home() {
                           className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-md border border-black/15 shadow-sm"
                           style={{ background: placard.bg, color: placard.text }}
                         >
-                          <span className="text-[7px] font-bold tracking-widest opacity-85">
+                          <span className="text-[0.4375rem] font-bold tracking-widest opacity-85">
                             {placard.sub}
                           </span>
                           <span className="text-xl font-black leading-none">
@@ -268,12 +268,12 @@ export default function Home() {
                           <div className="flex flex-wrap items-center gap-2">
                             <h2 className="dk-display text-xl font-semibold text-[var(--c-ink)]">{r.name}</h2>
                             {isPicked && (
-                              <span className="rounded nn-key px-2 py-0.5 text-[13px] font-semibold text-white">
+                              <span className="rounded nn-key px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-surface)]">
                                 Clean Pick
                               </span>
                             )}
                             {r.pestCount > 0 && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[var(--c-bad-soft)] px-2 py-0.5 text-[13px] font-semibold text-[var(--c-bad)] border border-[var(--c-bad)]/30">
+                              <span className="inline-flex items-center gap-1 rounded bg-[var(--c-bad-soft)] px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-bad)] border border-[var(--c-bad)]/30">
                                 <Bug className="h-3 w-3" /> Pest Flag ({r.pestCount})
                               </span>
                             )}
@@ -315,7 +315,7 @@ export default function Home() {
                       <div className="space-y-1.5 border-t border-[var(--c-surface-2)] pt-2.5">
                         {r.violations.map((v, idx) => (
                           <div key={idx} className="rounded-lg bg-[var(--c-bg)] px-3 py-2 text-xs text-[var(--c-ink)]">
-                            <div className="mb-0.5 flex items-center gap-2 font-mono text-[10px]">
+                            <div className="mb-0.5 flex items-center gap-2 font-mono text-[0.625rem]">
                               <span className="text-[var(--c-muted)]">{v.date}</span>
                               {v.critical && <span className="font-bold text-[var(--c-warn)]">CRITICAL</span>}
                               {v.isPest && <span className="font-bold text-[var(--c-bad)]">PEST / RODENT</span>}
