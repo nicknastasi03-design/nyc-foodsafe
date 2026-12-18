@@ -13,9 +13,9 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nycnow.app"),
-  title: "NYC FoodSafe — Real Restaurant Health Violations & Pest Checks",
+  title: "NYC Restaurant Health Grades & Inspections | FoodSafe",
   description:
-    "Look behind the A grade: check real NYC DOHMH restaurant inspection violations, critical citations, and pest flags before ordering.",
+    "Look up any NYC restaurant's health grade, DOHMH inspection score, critical violations and pest flags before you order. Free, no sign-up.",
   // This app also answers on its own domains. nycnow.app is the address search engines should index.
   alternates: { canonical: "https://nycnow.app/food" },
   openGraph: {

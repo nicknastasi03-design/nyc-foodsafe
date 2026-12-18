@@ -112,19 +112,19 @@ export default function Home() {
         <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              NYC DOHMH Inspection Ledger
+              NYC Restaurant Health Grades
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
-                <span className="reveal-item">Look behind the &ldquo;A&rdquo;</span>
+                <span className="reveal-item">NYC restaurant grades,</span>
               </span>
               <span className="line-mask">
-                <span className="reveal-item">grade before you order.</span>
+                <span className="reveal-item">and what&apos;s behind them.</span>
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
-              Search any NYC restaurant, café, or bodega to see real DOHMH inspection scores,
-              critical citations, and pest flags.
+              Search any NYC restaurant, café, or bodega to see its health department letter grade,
+              real DOHMH inspection scores, critical citations, and pest flags.
             </p>
           </div>
 
