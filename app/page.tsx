@@ -3,7 +3,7 @@
 import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MotionShell from "@/components/MotionShell";
-import ToolDrawing from "@/components/ToolDrawing";
+import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -109,7 +109,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
-        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC Restaurant Health Grades
@@ -128,8 +128,10 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="space-y-3">
-            <ToolDrawing className="mb-6 hidden lg:block" />
+          <ToolModel slug="food" />
+          <div className="nn-deck">
+            <ToolLcd label={activeZip ? `Zip code ${activeZip}` : "Your search"} value={error || (loading && !restaurants.length) ? undefined : restaurants.length} note={loading ? "Reading inspection records" : `places listed, ${restaurants.filter((r) => r.pestCount > 0).length} with a pest flag`} busy={loading} />
+            <div className="nn-ctl">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -168,21 +170,22 @@ export default function Home() {
                     setActiveZip(z.zip);
                     loadRestaurants({ zip: z.zip });
                   }}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                  className={`nn-k ${
                     activeZip === z.zip
-                      ? "border-[var(--c-accent)] bg-[var(--c-surface-2)] text-[var(--c-ink)]"
-                      : "border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-muted)] hover:bg-[var(--c-surface-2)]"
+                      ? "is-on"
+                      : ""
                   }`}
                 >
                   {z.label}
                 </button>
               ))}
             </div>
+            </div>
           </div>
         </section>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-[var(--c-bad)] bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
+          <div className="nn-note flex items-center gap-2 bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {error}
           </div>
@@ -190,7 +193,7 @@ export default function Home() {
 
         <section aria-live="polite" aria-busy={loading} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
+            <div className="nn-keys justify-self-start">
               {[
                 { id: "all" as const, label: `All (${restaurants.length})` },
                 {
@@ -210,8 +213,8 @@ export default function Home() {
                   key={t.id}
                   type="button"
                   onClick={() => setFilter(t.id)}
-                  className={`rounded-md px-3 py-1 font-semibold ${
-                    filter === t.id ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                  className={`nn-k ${
+                    filter === t.id ? "is-on" : ""
                   }`}
                 >
                   {t.label}
@@ -223,7 +226,7 @@ export default function Home() {
               type="button"
               onClick={spinRoulette}
               disabled={!restaurants.some((r) => r.grade === "A" && r.pestCount === 0)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--c-accent)] bg-[var(--c-surface)] px-3 py-1.5 text-xs font-bold text-[var(--c-accent)] transition hover:bg-[var(--c-ok-soft)] disabled:opacity-40"
+              className="nn-k"
             >
               <Dices className="h-3.5 w-3.5" />
               Pick a Clean Spot
@@ -235,11 +238,11 @@ export default function Home() {
               Querying NYC DOHMH Health Inspections...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-6 text-center text-sm text-[var(--c-muted)]">
+            <div className="nn-sheet text-center text-sm text-[var(--c-muted)]">
               No matching inspection records found.
             </div>
           ) : (
-            <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
+            <div className="nn-sheet divide-y divide-[var(--c-border)]">
               {filtered.map((r) => {
                 const placard = placardStyle(r.grade);
                 const isOpen = !!expanded[r.camis];
@@ -291,7 +294,7 @@ export default function Home() {
                           )}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--c-accent)] hover:bg-[var(--c-ok-soft)]"
+                          className="nn-k"
                         >
                           Maps ↗
                         </a>
@@ -300,7 +303,7 @@ export default function Home() {
                           onClick={() =>
                             setExpanded((prev) => ({ ...prev, [r.camis]: !prev[r.camis] }))
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surface-2)]"
+                          className="nn-k"
                         >
                           {r.score !== null && <span className="font-mono text-[var(--c-muted)]">Score {r.score} ·</span>}
                           {r.violations.length} citation{r.violations.length === 1 ? "" : "s"}
