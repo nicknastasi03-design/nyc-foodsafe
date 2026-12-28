@@ -1,7 +1,8 @@
 "use client";
 
 import { BASE } from "@/lib/base";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import CityMap from "@/components/CityMap";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
@@ -20,6 +21,7 @@ interface Restaurant {
   address: string;
   borough: string;
   zipcode: string;
+  at?: [number, number] | null;
   cuisine: string;
   grade: string;
   score: number | null;
@@ -82,12 +84,36 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [loadRestaurants]);
 
-  const filtered = restaurants.filter((r) => {
-    if (filter === "pest") return r.pestCount > 0;
-    if (filter === "critical") return r.criticalCount > 0;
-    if (filter === "nonA") return r.grade !== "A";
-    return true;
-  });
+  const filtered = useMemo(
+    () =>
+      restaurants.filter((r) => {
+        if (filter === "pest") return r.pestCount > 0;
+        if (filter === "critical") return r.criticalCount > 0;
+        if (filter === "nonA") return r.grade !== "A";
+        return true;
+      }),
+    [restaurants, filter]
+  );
+  const places = useMemo(
+    () =>
+      filtered.flatMap((r) =>
+        r.at
+          ? [{
+              id: r.camis,
+              p: r.at,
+              n: r.name,
+              t: `${/^[ABC]$/.test(r.grade) ? `Grade ${r.grade}` : "Grade pending"}, ${r.cuisine}`,
+              q: `${r.name}, ${r.address}, ${r.borough}, NY ${r.zipcode}`,
+              c: r.grade === "A" ? "#4fe3ad" : r.grade === "B" ? "#f0c06a" : r.grade === "C" ? "#ff8a7d" : "#cfe3da",
+            }]
+          : []
+      ),
+    [filtered]
+  );
+  const openOne = useCallback((id: string) => {
+    setPickedCamis(id);
+    setExpanded((prev) => ({ ...prev, [id]: true }));
+  }, []);
 
   function placardStyle(grade: string) {
     if (grade === "A") return { bg: "var(--c-graphite)", text: "var(--c-surface)", sub: "Grade" };
@@ -242,6 +268,8 @@ export default function Home() {
               No matching inspection records found.
             </div>
           ) : (
+            <>
+            <CityMap base="/food" label="Map of the restaurants listed below" places={places} selected={pickedCamis} onSelect={openOne} />
             <div className="nn-sheet divide-y divide-[var(--c-border)]">
               {filtered.map((r) => {
                 const placard = placardStyle(r.grade);
@@ -332,6 +360,7 @@ export default function Home() {
                 );
               })}
             </div>
+            </>
           )}
         </section>
 

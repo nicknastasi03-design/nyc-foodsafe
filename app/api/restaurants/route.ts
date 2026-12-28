@@ -49,6 +49,7 @@ export async function GET(request: NextRequest) {
         address: string;
         borough: string;
         zipcode: string;
+        at: [number, number] | null;
         cuisine: string;
         grade: string;
         score: number | null;
@@ -82,6 +83,7 @@ export async function GET(request: NextRequest) {
           address: [r.building, r.street].filter(Boolean).join(" "),
           borough: r.boro || "",
           zipcode: r.zipcode || "",
+          at: Number(r.latitude) && Number(r.longitude) ? [Number(r.latitude), Number(r.longitude)] : null,
           cuisine: r.cuisine_description || "",
           grade: r.grade || "Pending",
           score: r.score ? Number(r.score) : null,
