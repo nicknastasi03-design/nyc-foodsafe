@@ -14,8 +14,9 @@ export async function GET(request: NextRequest) {
 
   const clauses: string[] = ["violation_description IS NOT NULL"];
   if (q) {
-    const safeQ = q.replace(/'/g, "''").toUpperCase();
-    clauses.push(`upper(dba) like '%${safeQ}%'`);
+    // Ignore apostrophes on both sides: phones type a curly one, and many people type none.
+    const safeQ = q.replace(/['’‘`]/g, "").replace(/[%_]/g, " ").trim().toUpperCase();
+    clauses.push(`replace(upper(dba), '''', '') like '%${safeQ}%'`);
   } else if (zip) {
     const safeZip = zip.replace(/[^0-9]/g, "");
     clauses.push(`zipcode='${safeZip}'`);
