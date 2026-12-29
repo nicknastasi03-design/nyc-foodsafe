@@ -25,6 +25,7 @@ interface Restaurant {
   at?: [number, number] | null;
   cuisine: string;
   grade: string;
+  gradeDate?: string;
   score: number | null;
   latestDate: string;
   criticalCount: number;
@@ -44,11 +45,19 @@ const ZIP_PRESETS = [
   { label: "East Village (10003)", zip: "10003" },
 ];
 
+// City grade codes, in words.
+function gradeLabel(grade: string) {
+  if (/^[ABC]$/.test(grade)) return `Grade ${grade}`;
+  if (grade === "Z" || grade === "P") return "Grade Pending";
+  if (grade === "N") return "Not Yet Graded";
+  return "No grade listed";
+}
+
 export default function Tool({ children }: { children?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [activeZip, setActiveZip] = useState("11238");
   const [filter, setFilter] = useState<"all" | "pest" | "critical" | "nonA">("all");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [pickedCamis, setPickedCamis] = useState<string | null>(null);
@@ -103,7 +112,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               id: r.camis,
               p: r.at,
               n: r.name,
-              t: `${/^[ABC]$/.test(r.grade) ? `Grade ${r.grade}` : "Grade pending"}, ${r.cuisine}`,
+              t: `${gradeLabel(r.grade)}, ${r.cuisine}`,
               q: `${r.name}, ${r.address}, ${r.borough}, NY ${r.zipcode}`,
               c: r.grade === "A" ? "#4fe3ad" : r.grade === "B" ? "#f0c06a" : r.grade === "C" ? "#ff8a7d" : "#cfe3da",
             }]
@@ -120,7 +129,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
     if (grade === "A") return { bg: "var(--c-graphite)", text: "var(--c-surface)", sub: "Grade" };
     if (grade === "B") return { bg: "#8a5a00", text: "#f7f7f5", sub: "Grade" };
     if (grade === "C") return { bg: "var(--c-bad)", text: "#f7f7f5", sub: "Grade" };
-    return { bg: "var(--c-surface-2)", text: "var(--c-muted)", sub: "PENDING" };
+    const sub = grade === "Z" || grade === "P" ? "PENDING" : grade === "N" ? "NOT YET" : "NO GRADE";
+    return { bg: "var(--c-surface-2)", text: "var(--c-muted)", sub };
   }
 
   function spinRoulette() {
@@ -150,8 +160,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
-              Search any NYC restaurant, café, or bodega to see its health department letter grade,
-              real DOHMH inspection scores, critical citations, and pest flags.
+              Search a NYC restaurant by name or ZIP code to see its health grade, inspection score
+              and violations. A is 0 to 13 points, B is 14 to 27 and C is 28 or more.
             </p>
           </div>
 
@@ -222,18 +232,21 @@ export default function Tool({ children }: { children?: ReactNode }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="nn-keys justify-self-start">
               {[
-                { id: "all" as const, label: `All (${restaurants.length})` },
+                { id: "all" as const, label: "All", n: restaurants.length },
                 {
                   id: "pest" as const,
-                  label: `Pest Flags (${restaurants.filter((r) => r.pestCount > 0).length})`,
+                  label: "Pest Flags",
+                  n: restaurants.filter((r) => r.pestCount > 0).length,
                 },
                 {
                   id: "critical" as const,
-                  label: `Critical (${restaurants.filter((r) => r.criticalCount > 0).length})`,
+                  label: "Critical",
+                  n: restaurants.filter((r) => r.criticalCount > 0).length,
                 },
                 {
                   id: "nonA" as const,
-                  label: `Not Grade A (${restaurants.filter((r) => r.grade !== "A").length})`,
+                  label: "Not Grade A",
+                  n: restaurants.filter((r) => r.grade !== "A").length,
                 },
               ].map((t) => (
                 <button
@@ -245,6 +258,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   }`}
                 >
                   {t.label}
+                  {loading && !restaurants.length ? "" : ` (${t.n})`}
                 </button>
               ))}
             </div>
@@ -256,13 +270,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
               className="nn-k"
             >
               <Dices className="h-3.5 w-3.5" />
-              Pick a Clean Spot
+              Pick a Grade A spot
             </button>
           </div>
 
           {loading ? (
             <div className="py-10 text-center text-sm text-[var(--c-muted)]">
-              Querying NYC DOHMH Health Inspections...
+              Loading city inspection records...
             </div>
           ) : filtered.length === 0 ? (
             <div className="nn-sheet text-center text-sm text-[var(--c-muted)]">
@@ -292,16 +306,16 @@ export default function Tool({ children }: { children?: ReactNode }) {
                             {placard.sub}
                           </span>
                           <span className="text-xl font-black leading-none">
-                            {r.grade.length <= 2 ? r.grade : "?"}
+                            {/^[ABC]$/.test(r.grade) ? r.grade : "–"}
                           </span>
                         </div>
 
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <h2 className="dk-display text-xl font-semibold text-[var(--c-ink)]">{r.name}</h2>
-                            {isPicked && (
+                            {isPicked && r.grade === "A" && r.pestCount === 0 && (
                               <span className="rounded nn-key px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-surface)]">
-                                Clean Pick
+                                Grade A pick
                               </span>
                             )}
                             {r.pestCount > 0 && (
@@ -311,7 +325,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
                             )}
                           </div>
                           <p className="text-xs text-[var(--c-muted)] mt-0.5">
-                            {r.address}, {r.borough} {r.zipcode} · {r.cuisine}
+                            {r.address}, {r.borough} {r.zipcode} · {r.cuisine} · {gradeLabel(r.grade)}
+                            {r.gradeDate ? `, graded inspection ${r.gradeDate}` : ""}
                           </p>
                         </div>
                       </div>
@@ -335,7 +350,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                           className="nn-k"
                         >
                           {r.score !== null && <span className="font-mono text-[var(--c-muted)]">Score {r.score} ·</span>}
-                          {r.violations.length} citation{r.violations.length === 1 ? "" : "s"}
+                          {r.violations.length} violation{r.violations.length === 1 ? "" : "s"} shown
                           <ChevronDown
                             className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
                           />

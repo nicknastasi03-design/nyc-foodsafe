@@ -52,6 +52,7 @@ export async function GET(request: NextRequest) {
         at: [number, number] | null;
         cuisine: string;
         grade: string;
+        gradeDate: string;
         score: number | null;
         latestDate: string;
         criticalCount: number;
@@ -65,13 +66,14 @@ export async function GET(request: NextRequest) {
       }
     >();
 
-    const pestRe = /mice|mouse|rat|roach|vermin|filth flies|insect/i;
+    // Whole words only, so "temperature" is not a rat. 08A is about conditions, not a sighting.
+    const pestRe = /\bmice\b|\bmouse\b|\brats?\b|roach|vermin|\bflies\b|flying insects/i;
 
     for (const r of rows) {
       const camis = r.camis || r.dba;
       if (!camis) continue;
       const desc = r.violation_description || "";
-      const isPest = pestRe.test(desc);
+      const isPest = r.violation_code !== "08A" && pestRe.test(desc);
       const critical = (r.critical_flag || "").toLowerCase() === "critical";
       const date = (r.inspection_date || "").slice(0, 10);
 
@@ -85,8 +87,9 @@ export async function GET(request: NextRequest) {
           zipcode: r.zipcode || "",
           at: Number(r.latitude) && Number(r.longitude) ? [Number(r.latitude), Number(r.longitude)] : null,
           cuisine: r.cuisine_description || "",
-          grade: r.grade || "Pending",
-          score: r.score ? Number(r.score) : null,
+          grade: "",
+          gradeDate: "",
+          score: null,
           latestDate: date,
           criticalCount: 0,
           pestCount: 0,
@@ -95,22 +98,49 @@ export async function GET(request: NextRequest) {
         byCamis.set(camis, entry);
       }
 
-      if (!entry.grade || entry.grade === "Pending") {
-        if (r.grade) entry.grade = r.grade;
-      }
-      if (entry.score === null && r.score) {
-        entry.score = Number(r.score);
-      }
       if (critical) entry.criticalCount += 1;
       if (isPest) entry.pestCount += 1;
-      if (entry.violations.length < 5 && desc) {
+      if (desc && (isPest || entry.violations.length < 5)) {
         entry.violations.push({ date, critical, isPest, description: desc });
+      }
+    }
+
+    const restaurants = Array.from(byCamis.values()).slice(0, 40);
+
+    // Grade, score and date all come from each place's latest graded inspection.
+    // Asked separately because a clean inspection has no violation row.
+    const ids = restaurants.map((p) => `'${p.camis.replace(/'/g, "''")}'`).join(",");
+    if (ids) {
+      const gradeQuery = new URLSearchParams({
+        $select: "camis,grade,score,inspection_date",
+        $where: `camis in (${ids}) AND grade in ('A','B','C','N','Z','P')`,
+        $group: "camis,grade,score,inspection_date",
+        $order: "inspection_date DESC",
+        $limit: "2000",
+      });
+      const gradeRes = await fetch(`${DOHMH_URL}?${gradeQuery}`, {
+        headers: { Accept: "application/json", "User-Agent": "NYCFoodSafe/1.0" },
+        signal: controller.signal,
+        next: { revalidate: 3600 },
+      });
+      if (!gradeRes.ok) {
+        return NextResponse.json(
+          { error: `NYC DOHMH API returned HTTP ${gradeRes.status}. Try again in a moment.` },
+          { status: 502 }
+        );
+      }
+      for (const g of (await gradeRes.json()) as Array<Record<string, string>>) {
+        const entry = byCamis.get(g.camis);
+        if (!entry || entry.grade) continue;
+        entry.grade = g.grade;
+        entry.gradeDate = (g.inspection_date || "").slice(0, 10);
+        entry.score = g.score ? Number(g.score) : null;
       }
     }
 
     return NextResponse.json(
       {
-        restaurants: Array.from(byCamis.values()).slice(0, 40),
+        restaurants,
       },
       { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" } }
     );
