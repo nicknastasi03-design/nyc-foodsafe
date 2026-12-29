@@ -1,0 +1,76 @@
+{
+ "checked": "December 28, 2026",
+ "note": "General information, not legal advice. NYC Now isn't affiliated with these offices and groups, and each one decides who it can help. Rules, fees and hours change, so confirm before you go.",
+ "situations": [
+  {
+   "id": "sick",
+   "label": "I got sick",
+   "steps": [
+    "food-poisoning",
+    "food-advice"
+   ],
+   "more": [
+    "food-unsafe"
+   ]
+  },
+  {
+   "id": "unsafe",
+   "label": "I saw something unsafe",
+   "steps": [
+    "food-unsafe"
+   ],
+   "more": [
+    "food-poisoning"
+   ]
+  },
+  {
+   "id": "charge",
+   "label": "Wrong charge",
+   "steps": [
+    "food-charge"
+   ],
+   "more": []
+  }
+ ],
+ "resources": {
+  "food-poisoning": {
+   "name": "Report food poisoning",
+   "by": "NYC Health Department through 311",
+   "who": "Anyone who got sick after eating out",
+   "what": "Report where and when you ate. Call 911 if it's an emergency.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02051",
+   "link": "Report an illness"
+  },
+  "food-advice": {
+   "name": "What to do if you're sick",
+   "by": "NYC Health Department",
+   "who": "Anyone with symptoms after a meal",
+   "what": "Health Department advice on symptoms and when to see a doctor.",
+   "cost": "Free",
+   "url": "https://www.nyc.gov/site/doh/health/health-topics/food-poisoning.page",
+   "link": "Food poisoning advice"
+  },
+  "food-unsafe": {
+   "name": "Report a dirty or unsafe restaurant",
+   "by": "NYC Health Department through 311",
+   "who": "Anyone who saw pests, spoiled food or poor hygiene",
+   "what": "Send the restaurant's name, address and what you saw.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01111",
+   "link": "Report a restaurant"
+  },
+  "food-charge": {
+   "name": "Report a wrong charge",
+   "by": "NYC Consumer and Worker Protection through 311",
+   "who": "Diners hit with a surcharge or tip they didn't agree to",
+   "what": "Restaurants can't add a surcharge on top of menu prices. Report it and leave an email or address, or you won't hear back.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-03516",
+   "link": "Report a charge"
+  }
+ }
+}
