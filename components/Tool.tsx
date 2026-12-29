@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { steadyFetch } from "@/lib/load";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import CityMap from "@/components/CityMap";
 import GetHelp from "@/components/GetHelp";
@@ -66,7 +67,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
       const params = new URLSearchParams();
       if (opts.q) params.set("q", opts.q);
       else if (opts.zip) params.set("zip", opts.zip);
-      const res = await fetch(`${BASE}/api/restaurants?${params.toString()}`, {
+      const res = await steadyFetch(`${BASE}/api/restaurants?${params.toString()}`, {
         signal: controller.signal,
       });
       const json = await res.json();
