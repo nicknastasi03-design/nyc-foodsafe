@@ -185,7 +185,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search restaurant name (e.g. Chavela, Olmsted)..."
+                placeholder="Restaurant name or ZIP code"
                 className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
               />
               <button

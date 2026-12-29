@@ -6,8 +6,11 @@ const DOHMH_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json";
 
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
-  const q = sp.get("q")?.trim();
-  const zip = sp.get("zip")?.trim();
+  const typed = sp.get("q")?.trim();
+  // Five digits in the search box is a ZIP code, not a restaurant name.
+  const isZip = /^1\d{4}$/.test(typed || "");
+  const q = isZip ? undefined : typed;
+  const zip = isZip ? typed : sp.get("zip")?.trim();
 
   const clauses: string[] = ["violation_description IS NOT NULL"];
   if (q) {
