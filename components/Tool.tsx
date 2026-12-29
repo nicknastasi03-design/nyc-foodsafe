@@ -3,6 +3,7 @@
 import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import CityMap from "@/components/CityMap";
+import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
@@ -363,6 +364,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
             </>
           )}
         </section>
+
+        <GetHelp />
 
         {children}
 
