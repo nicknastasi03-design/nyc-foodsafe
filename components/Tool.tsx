@@ -2,6 +2,7 @@
 
 import { BASE } from "@/lib/base";
 import { steadyFetch } from "@/lib/load";
+import { nice, niceAddress } from "@/lib/names";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import CityMap from "@/components/CityMap";
 import GetHelp from "@/components/GetHelp";
@@ -45,6 +46,9 @@ const ZIP_PRESETS = [
   { label: "Downtown BK (11201)", zip: "11201" },
   { label: "East Village (10003)", zip: "10003" },
 ];
+
+// The API sends at most this many, newest listed violations first.
+const CAP = 40;
 
 // City grade codes, in words.
 function gradeLabel(grade: string) {
@@ -112,10 +116,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
           ? [{
               id: r.camis,
               p: r.at,
-              n: r.name,
+              n: nice(r.name),
               t: `${gradeLabel(r.grade)}, ${r.cuisine}`,
               q: `${r.name}, ${r.address}, ${r.borough}, NY ${r.zipcode}`,
-              c: r.grade === "A" ? "#4fe3ad" : r.grade === "B" ? "#f0c06a" : r.grade === "C" ? "#ff8a7d" : "#cfe3da",
+              c: r.grade === "A" ? "#4fe3ad" : r.grade === "C" ? "#ff8a7d" : "#a9aeaf",
             }]
           : []
       ),
@@ -168,7 +172,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="food" />
           <div className="nn-deck">
-            <ToolLcd label={activeZip ? `Zip code ${activeZip}` : "Your search"} value={error || (loading && !restaurants.length) ? undefined : restaurants.length} note={loading ? "Reading inspection records" : `places listed, ${restaurants.filter((r) => r.pestCount > 0).length} with a pest flag`} busy={loading} />
+            <ToolLcd label={activeZip ? `Zip code ${activeZip}` : "Your search"} value={error || (loading && !restaurants.length) ? undefined : restaurants.length} note={loading ? "Reading inspection records" : `${restaurants.length >= CAP ? "most recently cited places shown" : "places listed"}, ${restaurants.filter((r) => r.pestCount > 0).length} with a pest flag`} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -313,7 +317,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="dk-display text-xl font-semibold text-[var(--c-ink)]">{r.name}</h2>
+                            <h2 className="dk-display text-xl font-semibold text-[var(--c-ink)]">{nice(r.name)}</h2>
                             {isPicked && r.grade === "A" && r.pestCount === 0 && (
                               <span className="rounded nn-key px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-surface)]">
                                 Grade A pick
@@ -326,7 +330,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                             )}
                           </div>
                           <p className="text-xs text-[var(--c-muted)] mt-0.5">
-                            {r.address}, {r.borough} {r.zipcode} · {r.cuisine} · {gradeLabel(r.grade)}
+                            {niceAddress(r.address)}, {r.borough} {r.zipcode} · {r.cuisine} · {gradeLabel(r.grade)}
                             {r.gradeDate ? `, graded inspection ${r.gradeDate}` : ""}
                           </p>
                         </div>
