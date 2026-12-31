@@ -57,3 +57,37 @@ button:active {
 @media (prefers-reduced-motion: reduce) {
   .film-grain { display: none; }
 }
+
+/* ---------- FoodSafe ---------- */
+/* two by two, so the four keys are the same size whatever their words */
+.nn-keys.fs-two, .nn-keys.fs-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nn-keys.fs-two > .nn-k, .nn-keys.fs-tabs > .nn-k { display: grid; place-content: center start; justify-items: start; gap: 2px; min-height: 66px; padding: 8px 14px; text-align: left; }
+.fs-two .nn-k b, .fs-tabs .nn-k b { font-size: 1.5rem; line-height: 1; font-weight: 850; font-stretch: 78%; font-variant-numeric: tabular-nums; }
+.fs-two .nn-k span, .fs-tabs .nn-k span { font-size: 0.875rem; font-weight: 650; }
+.fs-tabs .nn-k b { font-size: 2rem; }
+@media (min-width: 640px) { .nn-keys.fs-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.fs-card { flex: none; display: grid; place-content: center; justify-items: center; width: 4.25rem; height: 5rem; box-sizing: border-box; border-radius: 10px; border: 3px solid var(--ink); }
+.fs-card b { font-size: 2.75rem; line-height: 1; font-weight: 880; font-stretch: 80%; }
+.fs-card span { font-size: 0.75rem; font-weight: 700; font-stretch: 85%; line-height: 1.1; }
+.fs-card[data-grade="A"] { background: #94d4ff; border-color: #94d4ff; color: #052440; }
+.fs-card[data-grade="C"] { background: var(--ink); color: var(--paper); }
+.fs-card[data-grade="none"] { border-style: dashed; }
+
+.fs-row { padding-block: 1.25rem; scroll-margin-top: 4.5rem; }
+.fs-row.is-picked { background: color-mix(in srgb, var(--c) 24%, var(--paper)); box-shadow: 0 0 0 10px color-mix(in srgb, var(--c) 24%, var(--paper)); }
+main h2.fs-name { font-size: 1.625rem; line-height: 1.05; overflow-wrap: anywhere; }
+
+/* the map's dots, drawn the same way here */
+.fs-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.875rem; font-weight: 600; }
+.fs-legend li { display: flex; align-items: center; gap: 6px; }
+.fs-legend i { display: grid; place-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--deep); background: var(--paper); font-style: normal; font-size: 0.75rem; font-weight: 800; }
+.fs-legend i[data-grade="A"] { background: #94d4ff; border-color: #052440; color: #052440; }
+:root:not([data-mode="dark"]) .fs-row.is-picked .nn-k { --k: var(--paper); }
+/* the shared link underline reaches into the map's credit line */
+main .nnmap .nnmap-a a { text-decoration: none; }
+@media (min-width: 900px) {
+  .fs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: start; }
+  .fs-row > .fs-acts { margin-top: 0; }
+  .fs-row > .fs-vio { grid-column: 1 / -1; margin-left: 5.25rem; }
+}

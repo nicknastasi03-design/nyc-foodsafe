@@ -49,9 +49,9 @@ const CLOSING: Array<[string, number]> = [
   ["Filth flies or other nuisance pests", 170],
 ];
 
-const h2 = "dk-display text-2xl font-semibold sm:text-3xl";
+const h2 = "dk-display text-[2rem]";
 const link = "font-semibold text-[var(--c-accent)] hover:underline";
-const cell = "px-3 py-2 align-top sm:px-5";
+const cell = "py-3 pr-3 align-top last:pr-0 sm:pr-6";
 
 /** Server-rendered questions, related tools and structured data, shown above the footer. */
 export default function Faq(): ReactNode {
@@ -62,7 +62,7 @@ export default function Faq(): ReactNode {
           What score gets which grade card
         </h2>
         <div className="nn-sheet mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
+          <table className="w-full text-left text-[0.9375rem] leading-snug">
             <thead>
               <tr className="border-b border-[var(--c-border)]">
                 <th scope="col" className={cell}>Inspection and score</th>
@@ -98,7 +98,7 @@ export default function Faq(): ReactNode {
           at the most places during those inspections. One place can appear in several rows.
         </p>
         <div className="nn-sheet mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
+          <table className="w-full text-left text-[0.9375rem] leading-snug">
             <thead>
               <tr className="border-b border-[var(--c-border)]">
                 <th scope="col" className={cell}>Violation cited</th>
@@ -130,15 +130,15 @@ export default function Faq(): ReactNode {
         </p>
       </section>
       <section aria-labelledby="faq-heading" className="mt-14">
-        <h2 id="faq-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+        <h2 id="faq-heading" className={h2}>
           Questions
         </h2>
         <div className="nn-sheet mt-4 divide-y divide-[var(--c-border)]">
           {FAQ.map((f) => (
             <details key={f.q} className="group px-4 py-3 sm:px-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
                 <h3 className="text-base">{f.q}</h3>
-                <span aria-hidden="true" className="text-[var(--c-muted)] transition-transform group-open:rotate-45">
+                <span aria-hidden="true" className="text-2xl leading-none text-[var(--c-muted)] transition-transform group-open:rotate-45">
                   +
                 </span>
               </summary>
@@ -148,13 +148,13 @@ export default function Faq(): ReactNode {
         </div>
       </section>
       <section aria-labelledby="related-heading" className="mt-10">
-        <h2 id="related-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+        <h2 id="related-heading" className={h2}>
           Related tools
         </h2>
-        <ul className="mt-3 space-y-2 text-sm text-[var(--c-muted)]">
+        <ul className="mt-3 text-[0.9375rem] text-[var(--c-muted)]">
           {RELATED.map((r) => (
             <li key={r.slug}>
-              <a href={`https://nycnow.app/${r.slug}`} className="inline-block py-1 font-semibold text-[var(--c-accent)] hover:underline">
+              <a href={`https://nycnow.app/${r.slug}`} className="inline-flex min-h-11 items-center font-semibold">
                 {r.name}
               </a>
               : {r.what}

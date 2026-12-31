@@ -9,13 +9,9 @@ import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
-  AlertTriangle,
   ArrowUpRight,
   Bug,
   ChevronDown,
-  Dices,
-  Loader2,
-  Search,
 } from "lucide-react";
 
 interface Restaurant {
@@ -41,10 +37,10 @@ interface Restaurant {
 }
 
 const ZIP_PRESETS = [
-  { label: "Prospect Heights (11238)", zip: "11238" },
-  { label: "Boerum / Park Slope (11217)", zip: "11217" },
-  { label: "Downtown BK (11201)", zip: "11201" },
-  { label: "East Village (10003)", zip: "10003" },
+  { label: "Prospect Heights", zip: "11238" },
+  { label: "Boerum / Park Slope", zip: "11217" },
+  { label: "Downtown BK", zip: "11201" },
+  { label: "East Village", zip: "10003" },
 ];
 
 // The API sends at most this many, newest listed violations first.
@@ -58,9 +54,30 @@ function gradeLabel(grade: string) {
   return "No grade listed";
 }
 
+// The grade as one short answer.
+function gradeAnswer(grade: string) {
+  if (/^[ABC]$/.test(grade)) return `Grade ${grade}`;
+  if (grade === "Z" || grade === "P") return "Pending";
+  if (grade === "N") return "Not graded";
+  return "No grade";
+}
+
+// The window card: the letter says the grade, and each kind has its own shape, so colour is never alone.
+function Placard({ grade }: { grade: string }) {
+  const letter = /^[ABC]$/.test(grade);
+  return (
+    <div aria-hidden="true" className="fs-card" data-grade={letter ? grade : "none"}>
+      <b>{letter ? grade : grade === "Z" || grade === "P" ? "P" : "?"}</b>
+      <span>{letter ? "Grade" : grade === "Z" || grade === "P" ? "Pending" : "No grade"}</span>
+    </div>
+  );
+}
+
 export default function Tool({ children }: { children?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [activeZip, setActiveZip] = useState("11238");
+  // What the list on screen was asked for.
+  const [asked, setAsked] = useState<{ zip?: string; name?: string }>({ zip: "11238" });
   const [filter, setFilter] = useState<"all" | "pest" | "critical" | "nonA">("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +93,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
     setLoading(true);
     setError(null);
+    setAsked(opts.q ? (/^1\d{4}$/.test(opts.q) ? { zip: opts.q } : { name: opts.q }) : { zip: opts.zip });
     try {
       const params = new URLSearchParams();
       if (opts.q) params.set("q", opts.q);
@@ -86,8 +104,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load inspections");
       setRestaurants(json.restaurants || []);
+      setFilter("all");
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
+      setRestaurants([]); // never leave the last search's list under an error
       setError(e instanceof Error ? e.message : "Failed to load");
     } finally {
       if (abortRef.current === controller) setLoading(false);
@@ -119,7 +139,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
               n: nice(r.name),
               t: `${gradeLabel(r.grade)}, ${r.cuisine}`,
               q: `${r.name}, ${r.address}, ${r.borough}, NY ${r.zipcode}`,
-              c: r.grade === "A" ? "#4fe3ad" : r.grade === "C" ? "#ff8a7d" : "#a9aeaf",
+              // The shared map reads these two codes as "solid in the category colour" and "open ring".
+              c: r.grade === "A" ? "#4fe3ad" : "#33443d",
+              k: /^[ABC]$/.test(r.grade) ? r.grade : r.grade === "Z" || r.grade === "P" ? "P" : "?",
+              size: 1.4,
             }]
           : []
       ),
@@ -130,14 +153,6 @@ export default function Tool({ children }: { children?: ReactNode }) {
     setExpanded((prev) => ({ ...prev, [id]: true }));
   }, []);
 
-  function placardStyle(grade: string) {
-    if (grade === "A") return { bg: "var(--c-graphite)", text: "var(--c-surface)", sub: "Grade" };
-    if (grade === "B") return { bg: "#8a5a00", text: "#f7f7f5", sub: "Grade" };
-    if (grade === "C") return { bg: "var(--c-bad)", text: "#f7f7f5", sub: "Grade" };
-    const sub = grade === "Z" || grade === "P" ? "PENDING" : grade === "N" ? "NOT YET" : "NO GRADE";
-    return { bg: "var(--c-surface-2)", text: "var(--c-muted)", sub };
-  }
-
   function spinRoulette() {
     const clean = restaurants.filter((r) => r.grade === "A" && r.pestCount === 0);
     if (!clean.length) return;
@@ -147,24 +162,26 @@ export default function Tool({ children }: { children?: ReactNode }) {
     setExpanded((prev) => ({ ...prev, [pick.camis]: true }));
   }
 
+  const total = restaurants.length;
+  const aCount = restaurants.filter((r) => r.grade === "A").length;
+  const pests = restaurants.filter((r) => r.pestCount > 0).length;
+  const where = asked.name ? `matching “${asked.name}”` : `in ZIP ${asked.zip}`;
+  const one = asked.name && total === 1 ? restaurants[0] : null;
+  const tabs = [
+    { id: "all" as const, label: "All", n: total },
+    { id: "pest" as const, label: "Pest flags", n: pests },
+    { id: "critical" as const, label: "Critical", n: restaurants.filter((r) => r.criticalCount > 0).length },
+    { id: "nonA" as const, label: "Not Grade A", n: total - aCount },
+  ];
+
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen">
       <MotionShell />
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
+      <main className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
         <section className="nn-hero">
-          <div className="space-y-3">
-            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              NYC Restaurant Health Grades
-            </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
-              <span className="line-mask">
-                <span className="reveal-item">NYC restaurant grades,</span>
-              </span>{" "}
-              <span className="line-mask">
-                <span className="reveal-item">and what&apos;s behind them.</span>
-              </span>
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
+          <div>
+            <h1>NYC restaurant grades, and what&apos;s behind them.</h1>
+            <p>
               Search a NYC restaurant by name or ZIP code to see its health grade, inspection score
               and violations. A is 0 to 13 points, B is 14 to 27 and C is 28 or more.
             </p>
@@ -172,216 +189,176 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="food" />
           <div className="nn-deck">
-            <ToolLcd label={activeZip ? `Zip code ${activeZip}` : "Your search"} value={error || (loading && !restaurants.length) ? undefined : restaurants.length} note={loading ? "Reading inspection records" : `${restaurants.length >= CAP ? "most recently cited places shown" : "places listed"}, ${restaurants.filter((r) => r.pestCount > 0).length} with a pest flag`} busy={loading} />
+            {loading ? (
+              <ToolLcd value="Checking" note="Reading inspection records" label={asked.name ? `Places ${where}` : `ZIP code ${asked.zip}`} busy />
+            ) : error ? (
+              <ToolLcd value="No answer." note={error} />
+            ) : total === 0 ? (
+              <ToolLcd value="No match" note="No matching inspection records found." label={asked.name ? `Searched for “${asked.name}”` : `ZIP code ${asked.zip}`} />
+            ) : one ? (
+              <ToolLcd value={gradeAnswer(one.grade)} note={`${nice(one.name)}${one.pestCount > 0 ? ", with a pest flag" : ""}`} label={`${niceAddress(one.address)}, ${one.borough}`} />
+            ) : (
+              <ToolLcd value={`${aCount} of ${total}`} note={`${aCount === 1 ? "is" : "are"} grade A. ${pests} with a pest flag.`} label={`${total >= CAP ? "Most recently cited places" : asked.name ? "Places" : "Places listed"} ${where}`} />
+            )}
             <div className="nn-ctl">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (query.trim()) {
-                  setActiveZip("");
-                  loadRestaurants({ q: query.trim() });
-                }
-              }}
-              className="nn-field"
-            >
-              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[var(--c-muted)]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Restaurant name or ZIP code"
-                className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                data-magnetic="0.28"
-                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
+              <p role="alert" className="sr-only">{error}</p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = query.trim();
+                  if (q) {
+                    setActiveZip(/^1\d{4}$/.test(q) ? q : "");
+                    loadRestaurants({ q });
+                  }
+                }}
+                className="nn-field"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Check"}
-              </button>
-            </form>
-
-            <div className="flex flex-wrap gap-1.5">
-              {ZIP_PRESETS.map((z) => (
-                <button
-                  key={z.zip}
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setActiveZip(z.zip);
-                    loadRestaurants({ zip: z.zip });
-                  }}
-                  className={`nn-k ${
-                    activeZip === z.zip
-                      ? "is-on"
-                      : ""
-                  }`}
-                >
-                  {z.label}
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Restaurant name or ZIP code"
+                  placeholder="Name or ZIP code"
+                />
+                <button type="submit" disabled={loading} className="nn-key">
+                  Check
                 </button>
-              ))}
-            </div>
+              </form>
+
+              <p className="nn-label">Or pick a ZIP code</p>
+              <div className="nn-keys fs-two" role="group" aria-label="Example ZIP codes">
+                {ZIP_PRESETS.map((z) => (
+                  <button
+                    key={z.zip}
+                    type="button"
+                    aria-pressed={activeZip === z.zip}
+                    onClick={() => {
+                      setQuery("");
+                      setActiveZip(z.zip);
+                      loadRestaurants({ zip: z.zip });
+                    }}
+                    className="nn-k"
+                  >
+                    <b>{z.zip}</b>
+                    <span>{z.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {error && (
-          <div className="nn-note flex items-center gap-2 bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            {error}
-          </div>
-        )}
-
-        <section aria-live="polite" aria-busy={loading} className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="nn-keys justify-self-start">
-              {[
-                { id: "all" as const, label: "All", n: restaurants.length },
-                {
-                  id: "pest" as const,
-                  label: "Pest Flags",
-                  n: restaurants.filter((r) => r.pestCount > 0).length,
-                },
-                {
-                  id: "critical" as const,
-                  label: "Critical",
-                  n: restaurants.filter((r) => r.criticalCount > 0).length,
-                },
-                {
-                  id: "nonA" as const,
-                  label: "Not Grade A",
-                  n: restaurants.filter((r) => r.grade !== "A").length,
-                },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setFilter(t.id)}
-                  className={`nn-k ${
-                    filter === t.id ? "is-on" : ""
-                  }`}
-                >
-                  {t.label}
-                  {loading && !restaurants.length ? "" : ` (${t.n})`}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={spinRoulette}
-              disabled={!restaurants.some((r) => r.grade === "A" && r.pestCount === 0)}
-              className="nn-k"
-            >
-              <Dices className="h-3.5 w-3.5" />
-              Pick a Grade A spot
-            </button>
-          </div>
-
+        <section aria-label="Restaurants" aria-busy={loading}>
           {loading ? (
-            <div className="py-10 text-center text-sm text-[var(--c-muted)]">
-              Loading city inspection records...
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="nn-sheet text-center text-sm text-[var(--c-muted)]">
-              No matching inspection records found.
-            </div>
+            <p className="nn-sheet text-[var(--c-muted)]">Loading city inspection records...</p>
+          ) : total === 0 ? (
+            <p className="nn-sheet text-[var(--c-muted)]">{error ?? "No matching inspection records found."}</p>
           ) : (
-            <>
-            <CityMap base="/food" label="Map of the restaurants listed below" places={places} selected={pickedCamis} onSelect={openOne} />
-            <div className="nn-sheet divide-y divide-[var(--c-border)]">
-              {filtered.map((r) => {
-                const placard = placardStyle(r.grade);
-                const isOpen = !!expanded[r.camis];
-                const isPicked = pickedCamis === r.camis;
-                return (
-                  <div
-                    key={r.camis}
-                    className={`p-5 space-y-3 transition ${isPicked ? "bg-[var(--c-ok-soft)]" : ""}`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-3.5">
-                        {/* NYC Window Grade Placard */}
-                        <div
-                          className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-md border border-black/15 shadow-sm"
-                          style={{ background: placard.bg, color: placard.text }}
-                        >
-                          <span className="text-[0.4375rem] font-bold tracking-widest opacity-85">
-                            {placard.sub}
-                          </span>
-                          <span className="text-xl font-black leading-none">
-                            {/^[ABC]$/.test(r.grade) ? r.grade : "–"}
-                          </span>
-                        </div>
+            <div className="space-y-5">
+              <div className="nn-keys fs-tabs" role="group" aria-label="Filter the list">
+                {tabs.map((t) => (
+                  <button key={t.id} type="button" aria-pressed={filter === t.id} onClick={() => setFilter(t.id)} className="nn-k">
+                    <b>{t.n}</b>
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
 
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="dk-display text-xl font-semibold text-[var(--c-ink)]">{nice(r.name)}</h2>
-                            {isPicked && r.grade === "A" && r.pestCount === 0 && (
-                              <span className="rounded nn-key px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-surface)]">
-                                Grade A pick
-                              </span>
-                            )}
-                            {r.pestCount > 0 && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[var(--c-bad-soft)] px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-bad)] border border-[var(--c-bad)]/30">
-                                <Bug className="h-3 w-3" /> Pest Flag ({r.pestCount})
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-[var(--c-muted)] mt-0.5">
-                            {niceAddress(r.address)}, {r.borough} {r.zipcode} · {r.cuisine} · {gradeLabel(r.grade)}
-                            {r.gradeDate ? `, graded inspection ${r.gradeDate}` : ""}
-                          </p>
-                        </div>
-                      </div>
+              <button
+                type="button"
+                onClick={spinRoulette}
+                disabled={!restaurants.some((r) => r.grade === "A" && r.pestCount === 0)}
+                className="nn-key min-h-13 w-full rounded-xl px-5 sm:w-auto"
+              >
+                Pick a Grade A spot
+              </button>
 
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                            `${r.name} ${r.address} ${r.borough} NY`
-                          )}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="nn-k"
-                        >
-                          Maps ↗
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpanded((prev) => ({ ...prev, [r.camis]: !prev[r.camis] }))
-                          }
-                          className="nn-k"
-                        >
-                          {r.score !== null && <span className="font-mono text-[var(--c-muted)]">Score {r.score} ·</span>}
-                          {r.violations.length} violation{r.violations.length === 1 ? "" : "s"} shown
-                          <ChevronDown
-                            className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                          />
-                        </button>
-                      </div>
-                    </div>
-
-                    {isOpen && (
-                      <div className="space-y-1.5 border-t border-[var(--c-surface-2)] pt-2.5">
-                        {r.violations.map((v, idx) => (
-                          <div key={idx} className="rounded-lg bg-[var(--c-bg)] px-3 py-2 text-xs text-[var(--c-ink)]">
-                            <div className="mb-0.5 flex items-center gap-2 font-mono text-[0.625rem]">
-                              <span className="text-[var(--c-muted)]">{v.date}</span>
-                              {v.critical && <span className="font-bold text-[var(--c-warn)]">CRITICAL</span>}
-                              {v.isPest && <span className="font-bold text-[var(--c-bad)]">PEST / RODENT</span>}
-                            </div>
-                            {v.description}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+              {filtered.length === 0 ? (
+                <p className="nn-sheet text-[var(--c-muted)]">No matching inspection records found.</p>
+              ) : (
+                <>
+                  <div>
+                    <CityMap base="/food" label="Map of the restaurants listed below" places={places} selected={pickedCamis} onSelect={openOne} />
+                    <ul className="fs-legend" aria-label="Map key">
+                      <li><i data-grade="A">A</i> Grade A</li>
+                      <li><i>B</i> Grade B or C, by letter</li>
+                      <li><i>P</i> Pending</li>
+                      <li><i>?</i> No grade</li>
+                      <li>Zoom in to read the dots</li>
+                    </ul>
                   </div>
-                );
-              })}
+                  <div className="nn-sheet divide-y divide-[var(--c-border)]">
+                    {filtered.map((r) => {
+                      const isOpen = !!expanded[r.camis];
+                      const isPicked = pickedCamis === r.camis;
+                      return (
+                        <article key={r.camis} className={`fs-row ${isPicked ? "is-picked" : ""}`}>
+                          <div className="fs-head flex items-start gap-4">
+                            <Placard grade={r.grade} />
+                            <div className="min-w-0">
+                              <h2 className="dk-display fs-name">{nice(r.name)}</h2>
+                              <p className="mt-1 text-[0.9375rem] leading-snug">
+                                {niceAddress(r.address)}, {r.borough} {r.zipcode}
+                              </p>
+                              <p className="mt-0.5 text-[0.9375rem] leading-snug text-[var(--c-muted)]">{r.cuisine}</p>
+                              <p className="mt-0.5 text-[0.9375rem] leading-snug text-[var(--c-muted)]">
+                                {gradeLabel(r.grade)}
+                                {r.score !== null ? `, score ${r.score}` : ""}
+                                {r.gradeDate ? `, graded inspection ${r.gradeDate}` : ""}
+                              </p>
+                              {r.pestCount > 0 && (
+                                <p className="mt-1.5 flex items-center gap-1.5 font-bold text-[var(--c-bad)]">
+                                  <Bug aria-hidden="true" className="h-4 w-4" /> Pest Flag ({r.pestCount})
+                                </p>
+                              )}
+                              {isPicked && r.grade === "A" && r.pestCount === 0 && <p className="mt-1.5 font-bold text-[var(--c-accent)]">Grade A pick</p>}
+                            </div>
+                          </div>
+
+                          <div className="fs-acts mt-3 flex gap-2">
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              onClick={() => setExpanded((prev) => ({ ...prev, [r.camis]: !prev[r.camis] }))}
+                              className="nn-k flex-1 sm:flex-none"
+                            >
+                              {r.violations.length} violation{r.violations.length === 1 ? "" : "s"} shown
+                              <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                            </button>
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                `${r.name} ${r.address} ${r.borough} NY`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="nn-k min-w-20"
+                            >
+                              Maps
+                              <span className="sr-only"> for {nice(r.name)} (opens in a new tab)</span>
+                            </a>
+                          </div>
+
+                          {isOpen && (
+                            <ul className="fs-vio mt-4 max-w-3xl">
+                              {r.violations.map((v, idx) => (
+                                <li key={idx} className="border-t border-[var(--c-border)] py-3">
+                                  <p className="flex flex-wrap gap-x-3 text-[0.875rem]">
+                                    <span className="tabular-nums text-[var(--c-muted)]">{v.date}</span>
+                                    {v.critical && <b>Critical</b>}
+                                    {v.isPest && <b className="text-[var(--c-bad)]">Pest / rodent</b>}
+                                  </p>
+                                  <p className="mt-1 text-base leading-relaxed">{v.description}</p>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
-            </>
           )}
         </section>
 
@@ -390,16 +367,16 @@ export default function Tool({ children }: { children?: ReactNode }) {
         {children}
 
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-xs text-[var(--c-muted)]">
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-4 border-t border-[var(--c-border)] pt-4 text-[0.875rem] text-[var(--c-muted)]">
           <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=foodsafe"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
           >
             drevic.com
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </a>
         </footer>
       </main>
