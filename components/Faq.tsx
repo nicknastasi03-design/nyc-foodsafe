@@ -120,7 +120,7 @@ export default function Faq(): ReactNode {
           <a className={link} href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">
             city inspection data
           </a>{" "}
-          through December 26, 2026. It is not a list of places closed today, and the city does not say which violation
+          through December 26, 2026. For the latest closings by name, see <a className={link} href="https://nycnow.app/restaurants-closed">restaurants recently closed by the health department</a>. The table is not a list of places closed today, and the city does not say which violation
           caused each closure. NYC Now is not the City of New York.
         </p>
         <p className="mt-3 text-sm leading-relaxed text-[var(--c-muted)]">
