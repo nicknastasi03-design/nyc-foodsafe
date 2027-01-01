@@ -196,9 +196,9 @@ export default function Tool({ children }: { children?: ReactNode }) {
             ) : total === 0 ? (
               <ToolLcd value="No match" note="No matching inspection records found." label={asked.name ? `Searched for “${asked.name}”` : `ZIP code ${asked.zip}`} />
             ) : one ? (
-              <ToolLcd value={gradeAnswer(one.grade)} note={`${nice(one.name)}${one.pestCount > 0 ? ", with a pest flag" : ""}`} label={`${niceAddress(one.address)}, ${one.borough}`} />
+              <ToolLcd value={gradeAnswer(one.grade)} note={`${nice(one.name)}${one.pestCount > 0 ? ", with a pest flag" : ""}`} label={`${niceAddress(one.address)}, ${one.borough}`} share={{ slug: "food", title: nice(one.name), answer: gradeAnswer(one.grade), notes: [`${niceAddress(one.address)}, ${one.borough}.`, "From city inspection records. A grade can change at the next inspection."] }} />
             ) : (
-              <ToolLcd value={`${aCount} of ${total}`} note={`${aCount === 1 ? "is" : "are"} grade A. ${pests} with a pest flag.`} label={`${total >= CAP ? "Most recently cited places" : asked.name ? "Places" : "Places listed"} ${where}`} />
+              <ToolLcd value={`${aCount} of ${total}`} note={`${aCount === 1 ? "is" : "are"} grade A. ${pests} with a pest flag.`} label={`${total >= CAP ? "Most recently cited places" : asked.name ? "Places" : "Places listed"} ${where}`} share={{ slug: "food", title: asked.name ? `Restaurants matching “${asked.name}”` : `Restaurants in ${asked.zip}`, answer: `${aCount} of ${total} ${aCount === 1 ? "is" : "are"} grade A`, notes: [total >= CAP ? "Of the most recently cited places, not every restaurant." : "Of the places listed in city inspection records."] }} />
             )}
             <div className="nn-ctl">
               <p role="alert" className="sr-only">{error}</p>
